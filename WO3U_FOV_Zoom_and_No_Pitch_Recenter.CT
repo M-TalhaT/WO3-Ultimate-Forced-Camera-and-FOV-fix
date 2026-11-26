@@ -1,0 +1,929 @@
+<?xml version="1.0" encoding="utf-8"?>
+<CheatTable CheatEngineTableVersion="42">
+  <CheatEntries>
+    <CheatEntry>
+      <ID>26</ID>
+      <Description>"Zoom Out Camera (Gauntlet camera in all modes)"</Description>
+      <GroupHeader>1</GroupHeader>
+      <CheatEntries>
+        <CheatEntry>
+          <ID>23</ID>
+          <Description>"Zoom Out 1"</Description>
+          <VariableType>Auto Assembler Script</VariableType>
+          <AssemblerScript>[ENABLE]
+//code from here to '[DISABLE]' will be used to enable the cheat
+alloc(newmem,2048,"WO3U.exe"+477EB9) 
+label(returnhere)
+label(originalcode)
+label(exit)
+
+newmem: //this is allocated memory, you have read,write,execute access
+//place your code here
+
+originalcode:
+mov  rax,a
+cmp eax,0B
+
+exit:
+jmp returnhere
+
+"WO3U.exe"+477EB9:
+jmp newmem
+nop 2
+returnhere:
+
+
+ 
+ 
+[DISABLE]
+//code from here till the end of the code will be used to disable the cheat
+dealloc(newmem)
+"WO3U.exe"+477EB9:
+movsxd  rax,dword ptr [rcx+34]
+cmp eax,0B
+//Alt: db 48 63 41 34 83 F8 0B
+</AssemblerScript>
+        </CheatEntry>
+        <CheatEntry>
+          <ID>24</ID>
+          <Description>"Zoom Out 2"</Description>
+          <VariableType>Auto Assembler Script</VariableType>
+          <AssemblerScript>[ENABLE]
+//code from here to '[DISABLE]' will be used to enable the cheat
+alloc(newmem,2048,"WO3U.exe"+477EB9) 
+label(returnhere)
+label(originalcode)
+label(exit)
+
+newmem: //this is allocated memory, you have read,write,execute access
+//place your code here
+
+originalcode:
+mov  rax,b
+cmp eax,0B
+
+exit:
+jmp returnhere
+
+"WO3U.exe"+477EB9:
+jmp newmem
+nop 2
+returnhere:
+
+
+ 
+ 
+[DISABLE]
+//code from here till the end of the code will be used to disable the cheat
+dealloc(newmem)
+"WO3U.exe"+477EB9:
+movsxd  rax,dword ptr [rcx+34]
+cmp eax,0B
+//Alt: db 48 63 41 34 83 F8 0B
+</AssemblerScript>
+        </CheatEntry>
+      </CheatEntries>
+    </CheatEntry>
+    <CheatEntry>
+      <ID>200</ID>
+      <Description>"Battle Camera FOV (safe - does not touch cutscenes or HUD)"</Description>
+      <Options moHideChildren="1"/>
+      <VariableType>Auto Assembler Script</VariableType>
+      <AssemblerScript>{ Warriors Orochi 3 Ultimate (WO3U.exe, 64-bit)
+  Sets the field of view of the normal battle camera only.
+
+  The older FOV entry changes WO3U.exe+ADF63C, which is not an FOV value:
+  it is the game-wide degree-to-radian number (0.0174533) used by 167
+  instructions in 143 functions. Changing it changes the FOV of every
+  camera (cutscenes included) and every other angle the game converts.
+
+  This script leaves that number alone. It replaces the 35 degree FOV the
+  battle camera writes every frame (WO3U.exe+4748BC) with your value.
+  Cutscene and scripted cameras set their own FOV elsewhere and are untouched.
+  Game default is 35 degrees.
+}
+[ENABLE]
+aobscanmodule(wo3fov_set,WO3U.exe,F3 0F 10 0D ?? ?? ?? ?? C7 80 8C 02 00 00 00 00 0C 42 48 8B 4B 08 E8 ?? ?? ?? ?? 48 8B D6 48 8B CB E8)
+alloc(wo3fov_mem,$200,wo3fov_set)
+
+label(wo3fov_deg)
+label(fv_min)
+label(fv_max)
+label(fv_d2r)
+label(fovCode)
+label(fovRet)
+
+registersymbol(wo3fov_set)
+registersymbol(wo3fov_deg)
+
+wo3fov_mem+000:
+wo3fov_deg:              // battle camera FOV in degrees (edit this)
+  dd (float)50
+fv_min:
+  dd (float)20
+fv_max:
+  dd (float)120
+fv_d2r:
+  dd (float)0.0174532925
+
+wo3fov_mem+040:
+fovCode:
+  // Original: mov dword ptr [rax+28C],(float)35    (battle camera FOV, degrees)
+  // xmm1 holds the same FOV in radians for the call right after; set both.
+  movss xmm1,[wo3fov_deg]
+  maxss xmm1,[fv_min]
+  minss xmm1,[fv_max]
+  movss [rax+28C],xmm1
+  mulss xmm1,[fv_d2r]
+  jmp fovRet
+
+wo3fov_set+08:
+  jmp fovCode
+  nop 5
+fovRet:
+
+[DISABLE]
+wo3fov_set+08:
+  db C7 80 8C 02 00 00 00 00 0C 42
+
+unregistersymbol(wo3fov_set)
+unregistersymbol(wo3fov_deg)
+dealloc(wo3fov_mem)
+</AssemblerScript>
+      <CheatEntries>
+        <CheatEntry>
+          <ID>201</ID>
+          <Description>"FOV in degrees (game default 35)"</Description>
+          <DropDownList>35:35 (game default)
+40:40
+45:45
+50:50
+55:55
+60:60
+70:70
+80:80
+</DropDownList>
+          <ShowAsSigned>0</ShowAsSigned>
+          <VariableType>Float</VariableType>
+          <Address>wo3fov_deg</Address>
+        </CheatEntry>
+      </CheatEntries>
+    </CheatEntry>
+    <CheatEntry>
+      <ID>100</ID>
+      <Description>"No Camera Pitch Re-center (camera keeps your up/down angle)"</Description>
+      <Options moHideChildren="1"/>
+      <VariableType>Auto Assembler Script</VariableType>
+      <AssemblerScript>{ Warriors Orochi 3 Ultimate (WO3U.exe, 64-bit)  -  version 3
+  Keeps the camera at the up/down angle you set with the mouse or right
+  stick, standing or moving.
+
+  When you move the camera it remembers (per player, per camera mode):
+    - the camera angle
+    - how high the camera sits above your character, as a ratio of its
+      distance (so it scales when the camera follows closer or further)
+  After the game's follow camera runs each frame, the camera is put back
+  at that height and angle, never lower than 30 units above the ground.
+  The game also gets your angle/height as its preset, so it does not fight it.
+  Scripted/cutscene camera states are skipped.
+
+  A small logger records camera changes into memory. Use the
+  "Save camera log" entry under this one to write it to your Desktop.
+  Turning the script off returns the camera to the stock behaviour.
+}
+[ENABLE]
+aobscanmodule(wo3cam_apply,WO3U.exe,F3 0F 11 5B 14 F3 0F 11 53 18 F3 0F 11 7B 24 0F 5A C8 0F 54 CC)
+aobscanmodule(wo3cam_capture,WO3U.exe,80 BB E0 01 00 00 00 74 0C 45 84 F6 75 07 44 88 B3 E0 01 00 00 83 4B 48 01 B0 01)
+aobscanmodule(wo3cam_resetbtn,WO3U.exe,41 B9 0C 00 00 00 4C 8B C6 48 8B D5 48 8B CB E8)
+aobscanmodule(wo3cam_d2r,WO3U.exe,F3 0F 59 0D ?? ?? ?? ?? F3 0F 58 43 1C F3 0F 11 43 1C)
+aobscanmodule(wo3cam_height,WO3U.exe,F3 41 0F 59 F1 F3 0F 59 C6 F3 0F 11 43 1C F3 0F 10 83 94 00 00 00)
+aobscanmodule(wo3cam_pinA,WO3U.exe,E8 ?? ?? ?? ?? C6 83 55 02 00 00 00 8B 83 E8 01 00 00)
+aobscanmodule(wo3cam_pinB,WO3U.exe,E8 ?? ?? ?? ?? 44 88 BF 55 02 00 00 0F 28 06)
+aobscanmodule(wo3cam_sync,WO3U.exe,48 89 5C 24 08 57 48 83 EC 30 48 8B 59 08 48 8B F9 48 8B CB 0F 29 74 24 20 E8)
+aobscanmodule(wo3cam_gnd,WO3U.exe,48 8D 4E 10 E8 ?? ?? ?? ?? 0F 28 F8 48 8D 4E 10 F3 0F 58 3D)
+aobscanmodule(wo3cam_logW,WO3U.exe,41 0F 59 C0 F3 0F 58 C2 E8 ?? ?? ?? ?? 0F 28 C8 0F 28 C6 E8 ?? ?? ?? ?? F3 0F 11 83 40 02 00 00)
+aobscanmodule(wo3cam_logS,WO3U.exe,41 0F 28 CC E8 ?? ?? ?? ?? 48 8B 5F 08 48 8B CB E8)
+aobscanmodule(wo3cam_logR,WO3U.exe,F3 0F 11 43 28 C7 43 2C 00 00 80 3F F3 0F 10 83 90 02 00 00 F3 0F 58 83 8C 02 00 00)
+alloc(wo3cam_mem,$1000,wo3cam_apply)
+alloc(wo3cam_logBuf,$80000)
+
+label(pitchVals)
+label(pitchValid)
+label(kVals)
+label(wo3cam_resetOnButton)
+label(wo3cam_logIdx)
+label(lastNode)
+label(lastCam)
+label(k_0_2)
+label(k_one)
+label(k_30)
+label(k_50)
+label(k_kmin)
+label(k_kmax)
+label(applyCode)
+label(ap_check2)
+label(ap_done)
+label(applyRet)
+label(captureCode)
+label(cap_done)
+label(captureRet)
+label(resetCode)
+label(rb_pop)
+label(rb_orig)
+label(resetRet)
+label(heightCode)
+label(hc_check2)
+label(hc_done)
+label(heightRet)
+label(pinSub)
+label(ps_check2)
+label(ps_done)
+label(pinA)
+label(pinARet)
+label(pinB)
+label(pinBRet)
+label(logRec)
+label(lr_nocam)
+label(lr_notgt)
+label(wHook)
+label(w_out)
+label(wRet)
+label(sHook)
+label(sRet)
+label(rHook)
+label(r_out)
+label(rRet)
+
+registersymbol(wo3cam_apply)
+registersymbol(wo3cam_capture)
+registersymbol(wo3cam_resetbtn)
+registersymbol(wo3cam_height)
+registersymbol(wo3cam_pinA)
+registersymbol(wo3cam_pinB)
+registersymbol(wo3cam_logW)
+registersymbol(wo3cam_logS)
+registersymbol(wo3cam_logR)
+registersymbol(wo3cam_resetOnButton)
+registersymbol(wo3cam_logBuf)
+registersymbol(wo3cam_logIdx)
+
+// ---------------- data ----------------
+wo3cam_mem+000:
+pitchVals:               // float[4 players][16 camera modes]: your angle (radians)
+wo3cam_mem+100:
+pitchValid:              // byte[4][16]: 1 = you have set an angle for this mode
+wo3cam_mem+140:
+wo3cam_resetOnButton:    // 1 = the camera-reset button also restores the default angle
+  db 00
+wo3cam_mem+144:
+wo3cam_logIdx:
+  dd 0
+wo3cam_mem+148:
+lastNode:
+  dq 0
+lastCam:
+  dq 0
+wo3cam_mem+160:
+k_0_2:
+  dd (float)0.2
+k_one:
+  dd (float)1
+k_30:
+  dd (float)30
+k_50:
+  dd (float)50
+k_kmin:
+  dd (float)-0.5
+k_kmax:
+  dd (float)2
+wo3cam_mem+180:
+kVals:                   // float[4][16]: camera height / flat distance to your character
+
+// ------------- apply: your angle becomes the preset (inside WO3U.exe+477E70) -------------
+// Original: movss [rbx+24],xmm7
+//           cvtps2pd xmm1,xmm0
+wo3cam_mem+300:
+applyCode:
+  push rax
+  push rcx
+  mov eax,[rbx+3C]
+  cmp eax,0C
+  jb ap_check2
+  cmp eax,0E
+  jbe ap_done
+ap_check2:
+  cmp eax,13
+  je ap_done
+  cmp eax,14
+  je ap_done
+  movsxd rax,dword ptr [rbx+10]
+  cmp rax,3
+  ja ap_done
+  mov ecx,[rbx+34]
+  cmp ecx,0F
+  ja ap_done
+  shl eax,4
+  add eax,ecx
+  lea rcx,[pitchValid]
+  cmp byte ptr [rcx+rax],0
+  je ap_done
+  lea rcx,[pitchVals]
+  movss xmm7,[rcx+rax*4]
+  // the game later subtracts [rbx+72] * 0.2 deg (no height override, mode != 1): add it back
+  cmp dword ptr [rbx+94],7F7FFFFF
+  jne ap_done
+  cmp dword ptr [rbx+34],1
+  je ap_done
+  movsx eax,word ptr [rbx+72]
+  cvtsi2ss xmm1,eax
+  mulss xmm1,[k_0_2]
+  mov rcx,wo3cam_d2r
+  movsxd rax,dword ptr [rcx+4]
+  lea rcx,[rcx+rax+8]
+  mulss xmm1,[rcx]
+  addss xmm7,xmm1
+ap_done:
+  pop rcx
+  pop rax
+  movss [rbx+24],xmm7
+  cvtps2pd xmm1,xmm0
+  jmp applyRet
+
+// ------------- capture: you moved the camera (WO3U.exe+4795A0, rsi = your character) -------------
+// Original: or dword ptr [rbx+48],1
+//           mov al,1
+wo3cam_mem+400:
+captureCode:
+  or dword ptr [rbx+48],1
+  movsxd rax,dword ptr [rbx+10]
+  cmp rax,3
+  ja cap_done
+  mov ecx,[rbx+34]
+  cmp ecx,0F
+  ja cap_done
+  shl eax,4
+  add eax,ecx
+  mov rcx,[rbx+08]
+  test rcx,rcx
+  je cap_done
+  push rdx
+  push r8
+  push r9
+  push r11
+  mov edx,[rcx+240]             // camera angle after your input
+  lea r8,[pitchVals]
+  mov [r8+rax*4],edx
+  movss xmm0,[rcx+10]           // flat distance camera -> character
+  subss xmm0,[rsi]
+  movss xmm1,[rcx+18]
+  subss xmm1,[rsi+08]
+  mulss xmm0,xmm0
+  mulss xmm1,xmm1
+  addss xmm0,xmm1
+  sqrtss xmm0,xmm0
+  maxss xmm0,[k_one]
+  movss xmm1,[rcx+14]           // height above character / distance
+  subss xmm1,[rsi+04]
+  divss xmm1,xmm0
+  maxss xmm1,[k_kmin]
+  minss xmm1,[k_kmax]
+  lea r8,[kVals]
+  movss [r8+rax*4],xmm1
+  lea r8,[pitchValid]
+  mov byte ptr [r8+rax],1
+  mov [lastCam],rbx
+  mov [lastNode],rcx
+  mov rdx,rcx
+  mov rcx,rbx
+  mov r8,rsi
+  xor r9d,r9d
+  mov r11d,43                   // log 'C'
+  call logRec
+  pop r11
+  pop r9
+  pop r8
+  pop rdx
+cap_done:
+  mov al,1
+  jmp captureRet
+
+// ------------- optional: camera-reset button restores default angle -------------
+// Original: mov r9d,0000000C
+//           mov r8,rsi
+wo3cam_mem+500:
+resetCode:
+  cmp byte ptr [wo3cam_resetOnButton],0
+  je rb_orig
+  push rax
+  push rcx
+  movsxd rax,dword ptr [rbx+10]
+  cmp rax,3
+  ja rb_pop
+  shl eax,4
+  lea rcx,[pitchValid]
+  mov qword ptr [rcx+rax],0
+  mov qword ptr [rcx+rax+8],0
+rb_pop:
+  pop rcx
+  pop rax
+rb_orig:
+  mov r9d,0000000C
+  mov r8,rsi
+  jmp resetRet
+
+// ------------- height: preset height = your ratio * real distance (WO3U.exe+477E70) -------------
+// Original: movss [rbx+1C],xmm0
+wo3cam_mem+580:
+heightCode:
+  push rax
+  push rcx
+  mov eax,[rbx+3C]
+  cmp eax,0C
+  jb hc_check2
+  cmp eax,0E
+  jbe hc_done
+hc_check2:
+  cmp eax,13
+  je hc_done
+  cmp eax,14
+  je hc_done
+  movsxd rax,dword ptr [rbx+10]
+  cmp rax,3
+  ja hc_done
+  mov ecx,[rbx+34]
+  cmp ecx,0F
+  ja hc_done
+  shl eax,4
+  add eax,ecx
+  lea rcx,[pitchValid]
+  cmp byte ptr [rcx+rax],0
+  je hc_done
+  mov rcx,[rbx+08]
+  test rcx,rcx
+  je hc_done
+  movss xmm1,[rcx+10]
+  subss xmm1,[rsi]
+  movss xmm2,[rcx+18]
+  subss xmm2,[rsi+08]
+  mulss xmm1,xmm1
+  mulss xmm2,xmm2
+  addss xmm1,xmm2
+  sqrtss xmm1,xmm1
+  maxss xmm1,[rbx+14]           // inside the game's min..max follow distance
+  minss xmm1,[rbx+18]
+  lea rcx,[kVals]
+  movss xmm0,[rcx+rax*4]
+  mulss xmm0,xmm1
+hc_done:
+  pop rcx
+  pop rax
+  movss [rbx+1C],xmm0
+  jmp heightRet
+
+// ------------- pin: after the follow camera, put your height + angle back -------------
+// pinSub: rcx = camera object, rdx = your character's position
+wo3cam_mem+680:
+pinSub:
+  push rbx
+  push rsi
+  push rdi
+  sub rsp,40
+  mov rbx,rcx
+  mov rsi,rdx
+  mov rdi,[rbx+08]
+  test rdi,rdi
+  je ps_done
+  mov [lastCam],rbx
+  mov [lastNode],rdi
+  mov rcx,rbx
+  mov rdx,rdi
+  mov r8,rsi
+  xor r9d,r9d
+  mov r11d,46                   // log 'F' (what the game did this frame)
+  call logRec
+  mov eax,[rbx+3C]
+  cmp eax,0C
+  jb ps_check2
+  cmp eax,0E
+  jbe ps_done
+ps_check2:
+  cmp eax,13
+  je ps_done
+  cmp eax,14
+  je ps_done
+  movsxd rax,dword ptr [rbx+10]
+  cmp rax,3
+  ja ps_done
+  mov ecx,[rbx+34]
+  cmp ecx,0F
+  ja ps_done
+  shl eax,4
+  add eax,ecx
+  lea rcx,[pitchValid]
+  cmp byte ptr [rcx+rax],0
+  je ps_done
+  lea rcx,[pitchVals]
+  mov edx,[rcx+rax*4]
+  mov [rsp+30],edx              // your angle
+  movss xmm1,[rdi+10]           // flat distance camera -> character
+  subss xmm1,[rsi]
+  movss xmm2,[rdi+18]
+  subss xmm2,[rsi+08]
+  mulss xmm1,xmm1
+  mulss xmm2,xmm2
+  addss xmm1,xmm2
+  sqrtss xmm1,xmm1
+  lea rcx,[kVals]
+  movss xmm0,[rcx+rax*4]
+  mulss xmm0,xmm1
+  addss xmm0,[rsi+04]
+  movss [rsp+34],xmm0           // wanted camera height
+  movss xmm1,[rsi+04]           // ground probe point: camera x/z, above camera and character
+  maxss xmm1,xmm0
+  addss xmm1,[k_50]
+  mov eax,[rdi+10]
+  mov [rsp+20],eax
+  movss [rsp+24],xmm1
+  mov eax,[rdi+18]
+  mov [rsp+28],eax
+  mov dword ptr [rsp+2C],3F800000
+  mov rax,wo3cam_gnd            // WO3U.exe+484BB0: ground height at a point
+  movsxd rcx,dword ptr [rax+5]
+  lea rax,[rax+rcx+9]
+  lea rcx,[rsp+20]
+  call rax
+  addss xmm0,[k_30]
+  maxss xmm0,[rsp+34]           // never lower than ground + 30
+  movss [rdi+14],xmm0
+  mov byte ptr [rdi+160],1
+  mov eax,[rsp+30]
+  mov [rdi+240],eax
+  mov rcx,rbx
+  mov rax,wo3cam_sync           // WO3U.exe+47BEB0: rebuild look direction from the angles
+  call rax
+  mov rcx,rbx
+  mov rdx,rdi
+  mov r8,rsi
+  xor r9d,r9d
+  mov r11d,50                   // log 'P' (after this script)
+  call logRec
+ps_done:
+  add rsp,40
+  pop rdi
+  pop rsi
+  pop rbx
+  ret
+
+// normal camera (WO3U.exe+474430), right after its follow step
+// Original: mov byte ptr [rbx+255],0
+wo3cam_mem+900:
+pinA:
+  mov rcx,rbx
+  mov rdx,rsi
+  call pinSub
+  mov byte ptr [rbx+255],0
+  jmp pinARet
+
+// second camera variant (WO3U.exe+474C30), right after its follow step
+// Original: mov byte ptr [rdi+255],r15b
+wo3cam_mem+940:
+pinB:
+  mov rcx,rdi
+  mov rdx,rsi
+  call pinSub
+  mov byte ptr [rdi+255],r15b
+  jmp pinBRet
+
+// ---------------- logger ----------------
+// logRec: rcx = camera object (0 ok), rdx = camera node, r8 = character pos (0 ok),
+//         r9 = caller address, r11d = tag letter.  64-byte records, 8192 of them.
+wo3cam_mem+980:
+logRec:
+  push rax
+  push rbx
+  push rdx
+  push r10
+  mov rbx,rdx
+  mov eax,[wo3cam_logIdx]
+  inc eax
+  and eax,1FFF
+  mov [wo3cam_logIdx],eax
+  shl rax,6
+  mov r10,wo3cam_logBuf
+  add r10,rax
+  mov [r10],r11d
+  mov dword ptr [r10+04],FFFFFFFF
+  mov dword ptr [r10+08],FFFFFFFF
+  mov dword ptr [r10+0C],0
+  mov dword ptr [r10+30],0
+  mov dword ptr [r10+34],0
+  test rcx,rcx
+  je lr_nocam
+  mov eax,[rcx+3C]
+  mov [r10+04],eax
+  mov eax,[rcx+34]
+  mov [r10+08],eax
+  mov eax,[rcx+1E8]
+  mov [r10+0C],eax
+  mov eax,[rcx+E0]
+  mov [r10+34],eax
+lr_nocam:
+  test r8,r8
+  je lr_notgt
+  mov eax,[r8+04]
+  mov [r10+30],eax
+lr_notgt:
+  mov [r10+10],r9
+  mov eax,[rbx+240]
+  mov [r10+18],eax
+  mov eax,[rbx+244]
+  mov [r10+1C],eax
+  mov eax,[rbx+10]
+  mov [r10+20],eax
+  mov eax,[rbx+14]
+  mov [r10+24],eax
+  mov eax,[rbx+18]
+  mov [r10+28],eax
+  mov eax,[rbx+24]
+  mov [r10+2C],eax
+  rdtsc
+  shl rdx,20
+  or rax,rdx
+  mov [r10+38],rax
+  pop r10
+  pop rdx
+  pop rbx
+  pop rax
+  ret
+
+// 'W': something aimed the battle camera (WO3U.exe+469D50 writes the angle)
+// Original: movss [rbx+240],xmm0
+wo3cam_mem+A80:
+wHook:
+  movss [rbx+240],xmm0
+  cmp rbx,[lastNode]
+  jne w_out
+  push rcx
+  push rdx
+  push r8
+  push r9
+  push r11
+  xor ecx,ecx
+  mov rdx,rbx
+  xor r8d,r8d
+  mov r9,[rsp+80]               // return address of WO3U.exe+469D50 = who called it
+  mov r11d,57
+  call logRec
+  pop r11
+  pop r9
+  pop r8
+  pop rdx
+  pop rcx
+w_out:
+  jmp wRet
+
+// 'S': the game's ease-back step ran (WO3U.exe+47D2D0)
+// Original: mov rbx,[rdi+08]
+//           mov rcx,rbx
+wo3cam_mem+B00:
+sHook:
+  push rcx
+  push rdx
+  push r8
+  push r9
+  push r11
+  mov rcx,rdi
+  mov rdx,[rdi+08]
+  mov r8,r14
+  xor r9d,r9d
+  mov r11d,53
+  call logRec
+  pop r11
+  pop r9
+  pop r8
+  pop rdx
+  pop rcx
+  mov rbx,[rdi+08]
+  mov rcx,rbx
+  jmp sRet
+
+// 'R': camera values used for drawing (WO3U.exe+469200)
+// Original: movss xmm0,[rbx+290]
+wo3cam_mem+B80:
+rHook:
+  cmp rbx,[lastNode]
+  jne r_out
+  push rcx
+  push rdx
+  push r8
+  push r9
+  push r11
+  xor ecx,ecx
+  mov rdx,rbx
+  xor r8d,r8d
+  xor r9d,r9d
+  mov r11d,52
+  call logRec
+  pop r11
+  pop r9
+  pop r8
+  pop rdx
+  pop rcx
+r_out:
+  movss xmm0,[rbx+290]
+  jmp rRet
+
+// ---------------- hooks ----------------
+wo3cam_apply+0A:
+  jmp applyCode
+  nop 3
+applyRet:
+
+wo3cam_capture+15:
+  jmp captureCode
+  nop 1
+captureRet:
+
+wo3cam_resetbtn:
+  jmp resetCode
+  nop 4
+resetRet:
+
+wo3cam_height+09:
+  jmp heightCode
+heightRet:
+
+wo3cam_pinA+05:
+  jmp pinA
+  nop 2
+pinARet:
+
+wo3cam_pinB+05:
+  jmp pinB
+  nop 2
+pinBRet:
+
+wo3cam_logW+18:
+  jmp wHook
+  nop 3
+wRet:
+
+wo3cam_logS+09:
+  jmp sHook
+  nop 2
+sRet:
+
+wo3cam_logR+0C:
+  jmp rHook
+  nop 3
+rRet:
+
+[DISABLE]
+wo3cam_apply+0A:
+  db F3 0F 11 7B 24 0F 5A C8
+
+wo3cam_capture+15:
+  db 83 4B 48 01 B0 01
+
+wo3cam_resetbtn:
+  db 41 B9 0C 00 00 00 4C 8B C6
+
+wo3cam_height+09:
+  db F3 0F 11 43 1C
+
+wo3cam_pinA+05:
+  db C6 83 55 02 00 00 00
+
+wo3cam_pinB+05:
+  db 44 88 BF 55 02 00 00
+
+wo3cam_logW+18:
+  db F3 0F 11 83 40 02 00 00
+
+wo3cam_logS+09:
+  db 48 8B 5F 08 48 8B CB
+
+wo3cam_logR+0C:
+  db F3 0F 10 83 90 02 00 00
+
+unregistersymbol(wo3cam_apply)
+unregistersymbol(wo3cam_capture)
+unregistersymbol(wo3cam_resetbtn)
+unregistersymbol(wo3cam_height)
+unregistersymbol(wo3cam_pinA)
+unregistersymbol(wo3cam_pinB)
+unregistersymbol(wo3cam_logW)
+unregistersymbol(wo3cam_logS)
+unregistersymbol(wo3cam_logR)
+unregistersymbol(wo3cam_resetOnButton)
+unregistersymbol(wo3cam_logBuf)
+unregistersymbol(wo3cam_logIdx)
+dealloc(wo3cam_logBuf)
+dealloc(wo3cam_mem)
+</AssemblerScript>
+      <CheatEntries>
+        <CheatEntry>
+          <ID>101</ID>
+          <Description>"Camera-reset button also restores the default angle"</Description>
+          <DropDownList DisplayValueAsItem="1">0:Off
+1:On
+</DropDownList>
+          <ShowAsSigned>0</ShowAsSigned>
+          <VariableType>Byte</VariableType>
+          <Address>wo3cam_resetOnButton</Address>
+        </CheatEntry>
+        <CheatEntry>
+          <ID>102</ID>
+          <Description>"Save camera log to Desktop (click once after the problem happens)"</Description>
+          <VariableType>Auto Assembler Script</VariableType>
+          <AssemblerScript>[ENABLE]
+{$lua}
+if syntaxcheck then return end
+local function wo3SaveLog()
+  local ok, buf = pcall(getAddress, 'wo3cam_logBuf')
+  if (not ok) or buf == nil or buf == 0 then
+    showMessage('Turn on the "No Camera Pitch Re-center" script first.')
+    return
+  end
+  local idx = readInteger(getAddress('wo3cam_logIdx')) or 0
+  local mb = getAddress('WO3U.exe')
+  local path = os.getenv('USERPROFILE') .. '\\Desktop\\wo3cam_log.csv'
+  local f = io.open(path, 'w')
+  if not f then
+    showMessage('Could not write ' .. path)
+    return
+  end
+  f:write('n,tag,state,mode,e8,caller,pitch,yaw,camX,camY,camZ,lookY,targetY,speed,tsc\n')
+  local count = 0
+  for k = 1, 8192 do
+    local i = (idx + k) % 8192
+    local a = buf + i * 64
+    local tag = readInteger(a) or 0
+    if tag > 0 and 128 > tag then
+      count = count + 1
+      local caller = readQword(a + 0x10) or 0
+      local cs = ''
+      if caller ~= 0 then
+        if caller >= mb then cs = string.format('%X', caller - mb) else cs = string.format('abs%X', caller) end
+      end
+      f:write(string.format('%d,%s,%d,%d,%d,%s,%.4f,%.4f,%.1f,%.1f,%.1f,%.1f,%.1f,%.2f,%d\n',
+        k, string.char(tag), readInteger(a + 4) or 0, readInteger(a + 8) or 0, readInteger(a + 12) or 0, cs,
+        readFloat(a + 0x18) or 0, readFloat(a + 0x1C) or 0, readFloat(a + 0x20) or 0, readFloat(a + 0x24) or 0,
+        readFloat(a + 0x28) or 0, readFloat(a + 0x2C) or 0, readFloat(a + 0x30) or 0, readFloat(a + 0x34) or 0,
+        readQword(a + 0x38) or 0))
+    end
+  end
+  f:close()
+  showMessage('Saved ' .. count .. ' camera records to ' .. path)
+end
+wo3SaveLog()
+{$asm}
+[DISABLE]
+{$lua}
+if syntaxcheck then return end
+local function wo3SaveLog()
+  local ok, buf = pcall(getAddress, 'wo3cam_logBuf')
+  if (not ok) or buf == nil or buf == 0 then
+    showMessage('Turn on the "No Camera Pitch Re-center" script first.')
+    return
+  end
+  local idx = readInteger(getAddress('wo3cam_logIdx')) or 0
+  local mb = getAddress('WO3U.exe')
+  local path = os.getenv('USERPROFILE') .. '\\Desktop\\wo3cam_log.csv'
+  local f = io.open(path, 'w')
+  if not f then
+    showMessage('Could not write ' .. path)
+    return
+  end
+  f:write('n,tag,state,mode,e8,caller,pitch,yaw,camX,camY,camZ,lookY,targetY,speed,tsc\n')
+  local count = 0
+  for k = 1, 8192 do
+    local i = (idx + k) % 8192
+    local a = buf + i * 64
+    local tag = readInteger(a) or 0
+    if tag > 0 and 128 > tag then
+      count = count + 1
+      local caller = readQword(a + 0x10) or 0
+      local cs = ''
+      if caller ~= 0 then
+        if caller >= mb then cs = string.format('%X', caller - mb) else cs = string.format('abs%X', caller) end
+      end
+      f:write(string.format('%d,%s,%d,%d,%d,%s,%.4f,%.4f,%.1f,%.1f,%.1f,%.1f,%.1f,%.2f,%d\n',
+        k, string.char(tag), readInteger(a + 4) or 0, readInteger(a + 8) or 0, readInteger(a + 12) or 0, cs,
+        readFloat(a + 0x18) or 0, readFloat(a + 0x1C) or 0, readFloat(a + 0x20) or 0, readFloat(a + 0x24) or 0,
+        readFloat(a + 0x28) or 0, readFloat(a + 0x2C) or 0, readFloat(a + 0x30) or 0, readFloat(a + 0x34) or 0,
+        readQword(a + 0x38) or 0))
+    end
+  end
+  f:close()
+  showMessage('Saved ' .. count .. ' camera records to ' .. path)
+end
+wo3SaveLog()
+{$asm}
+</AssemblerScript>
+        </CheatEntry>
+      </CheatEntries>
+    </CheatEntry>
+  </CheatEntries>
+  <UserdefinedSymbols/>
+</CheatTable>

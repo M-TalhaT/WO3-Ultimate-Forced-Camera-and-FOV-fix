@@ -79,11 +79,7 @@ Swaps the camera preset the game uses for the Gauntlet-mode one, which sits furt
 
 ---
 
-## Credits
 
-- **Camera pitch fix and safe FOV script:** made for this table.
-- **Zoom Out scripts:** taken from an existing community table (`WO3U_FOV_and_Gauntlet_Zoom_Out_All_Modes.CT`). All credit for them goes to its original author.
 
-## Disclaimer
 
-Unofficial mod, not affiliated with Koei Tecmo. Use it at your own risk and only in single-player.
+
